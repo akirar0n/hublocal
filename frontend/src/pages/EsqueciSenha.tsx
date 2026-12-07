@@ -21,7 +21,7 @@ export const EsqueciSenha = () => {
       const response = await api.post('/auth/forgot-password', { email });
       setSuccessMessage(
         response.data?.message ||
-          'Se o e-mail estiver cadastrado, você receberá as instruções para redefinir sua senha.'
+        'Se o e-mail estiver cadastrado, você receberá as instruções para redefinir sua senha.'
       );
       if (response.data?.devResetUrl) {
         setDevResetUrl(response.data.devResetUrl);
@@ -105,12 +105,27 @@ export const EsqueciSenha = () => {
             </Alert>
           )}
 
+          {/* Atalho interativo para ambiente local / desenvolvimento */}
           {devResetUrl && (
-            <div className="mb-3">
+            <div
+              className="p-3 mb-4 rounded-3"
+              style={{
+                background: 'var(--hl-paper)',
+                border: '1px dashed var(--hl-pine-600)',
+              }}
+            >
+              {/* <div className="d-flex align-items-center gap-2 mb-1">
+                <i className="bi bi-terminal-fill text-primary" />
+                <span className="small fw-bold text-dark">Modo Demonstração / Local</span>
+              </div>
+              <p className="small text-muted mb-2">
+                Como este é um ambiente local sem servidor SMTP configurado, você pode acessar a redefinição diretamente:
+              </p> */}
               <Button
                 as={Link as any}
                 to={devResetUrl.replace(/^https?:\/\/[^/]+/, '')}
-                variant="primary"
+                variant="outline-primary"
+                size="sm"
                 className="w-100 fw-semibold"
               >
                 <i className="bi bi-key-fill me-1" /> Redefinir senha agora
