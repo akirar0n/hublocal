@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { TipoProposta } from '@prisma/client';
+import { MSG011 } from '../utils/constants';
 
 export const createPropostaSchema = z.object({
   body: z.object({
@@ -16,7 +17,7 @@ export const createPropostaSchema = z.object({
     }
     return true;
   }, {
-    message: 'Dados incompletos para o tipo de proposta.'
+    message: MSG011
   })
 });
 

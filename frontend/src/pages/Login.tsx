@@ -14,6 +14,10 @@ export const Login = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (!email.trim() || !email.includes('@') || !senha) {
+      setError('Informe um e-mail válido e a senha para continuar.');
+      return;
+    }
     setLoading(true);
     try {
       await signIn({ email, senha });

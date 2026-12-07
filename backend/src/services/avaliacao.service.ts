@@ -1,7 +1,7 @@
 import { AvaliacaoRepository } from '../repositories/avaliacao.repository';
 import { PropostaRepository } from '../repositories/proposta.repository';
 import { AppError } from '../utils/AppError';
-import { MSG012 } from '../utils/constants';
+import { MSG012, MSG014, MSG016 } from '../utils/constants';
 
 const avaliacaoRepo = new AvaliacaoRepository();
 const propostaRepo = new PropostaRepository();
@@ -10,8 +10,8 @@ export class AvaliacaoService {
   async create(cliente_id: number, data: any) {
     const proposta = await propostaRepo.findById(data.proposta_id);
     
-    if (!proposta) throw new AppError('Proposta não encontrada', 404, 'NOT_FOUND');
-    if (proposta.cliente_id !== cliente_id) throw new AppError('Apenas o cliente pode avaliar a proposta', 403, 'FORBIDDEN');
+    if (!proposta) throw new AppError(MSG016, 404, 'NOT_FOUND');
+    if (proposta.cliente_id !== cliente_id) throw new AppError(MSG014, 403, 'FORBIDDEN');
     if (proposta.status !== 'CONCLUIDA') throw new AppError('Apenas propostas concluídas podem ser avaliadas', 400, 'BAD_REQUEST');
 
     const avaliacaoExistente = await avaliacaoRepo.findByPropostaId(proposta.id);

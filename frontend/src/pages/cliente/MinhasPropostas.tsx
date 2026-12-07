@@ -32,8 +32,13 @@ export const MinhasPropostas = () => {
 
   const cancelar = async (id: number) => {
     if (confirm('Deseja realmente cancelar?')) {
-      await api.patch(`/propostas/${id}/cancelar`);
-      carregarPropostas();
+      try {
+        const res = await api.patch(`/propostas/${id}/cancelar`);
+        if (res.data?.message) alert(res.data.message);
+        carregarPropostas();
+      } catch (err: any) {
+        alert(err.response?.data?.message || 'Erro ao cancelar proposta.');
+      }
     }
   };
 
@@ -43,6 +48,10 @@ export const MinhasPropostas = () => {
   };
 
   const salvarAvaliacao = async () => {
+    if (estrelas < 1 || estrelas > 5) {
+      alert('Avaliação inválida: selecione de 1 a 5 estrelas.');
+      return;
+    }
     try {
       await api.post('/avaliacoes', {
         proposta_id: propostaAvaliada.id,

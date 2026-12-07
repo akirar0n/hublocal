@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { AppError } from '../utils/AppError';
 import { TipoUsuario } from '@prisma/client';
+import { MSG014 } from '../utils/constants';
 
 interface TokenPayload {
   id: number;
@@ -37,7 +38,7 @@ export const requireRole = (role: TipoUsuario) => {
     }
 
     if (req.user.tipo !== role) {
-      return next(new AppError('Acesso negado', 403, 'FORBIDDEN'));
+      return next(new AppError(MSG014, 403, 'FORBIDDEN'));
     }
 
     return next();

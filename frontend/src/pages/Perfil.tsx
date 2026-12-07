@@ -73,7 +73,7 @@ export const Perfil = () => {
     }
 
     if (passwordData.novaSenha !== passwordData.confirmarSenha) {
-      setPasswordMsg({ tipo: 'danger', texto: 'A confirmação de senha não confere com a nova senha.' });
+      setPasswordMsg({ tipo: 'danger', texto: 'As senhas informadas não coincidem.' });
       return;
     }
 

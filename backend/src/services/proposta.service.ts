@@ -2,7 +2,7 @@ import { PropostaRepository } from '../repositories/proposta.repository';
 import { ServicoRepository } from '../repositories/servico.repository';
 import { AppError } from '../utils/AppError';
 import { TipoProposta, StatusProposta } from '@prisma/client';
-import { MSG009, MSG010 } from '../utils/constants';
+import { MSG009, MSG010, MSG013, MSG014, MSG016, MSG027 } from '../utils/constants';
 
 const propostaRepo = new PropostaRepository();
 const servicoRepo = new ServicoRepository();
@@ -10,8 +10,7 @@ const servicoRepo = new ServicoRepository();
 export class PropostaService {
   async create(cliente_id: number, data: any) {
     const servico = await servicoRepo.findById(data.servico_id);
-    if (!servico) throw new AppError('Serviço não encontrado', 404, 'NOT_FOUND');
-    if (servico.status !== 'ATIVO') throw new AppError('Serviço não está ativo', 400, 'BAD_REQUEST');
+    if (!servico || servico.status !== 'ATIVO') throw new AppError(MSG013, 404, 'NOT_FOUND');
     if (servico.trabalhador_id === cliente_id) throw new AppError('Você não pode solicitar seu próprio serviço', 400, 'BAD_REQUEST');
 
     if (data.tipo_proposta === TipoProposta.PERMUTA && !servico.aceita_permuta) {
@@ -57,10 +56,10 @@ export class PropostaService {
 
   async getById(id: number, usuario_id: number) {
     const p = await propostaRepo.findById(id);
-    if (!p) throw new AppError('Proposta não encontrada', 404, 'NOT_FOUND');
+    if (!p) throw new AppError(MSG016, 404, 'NOT_FOUND');
     
     if (p.cliente_id !== usuario_id && p.trabalhador_id !== usuario_id) {
-      throw new AppError('Acesso negado', 403, 'FORBIDDEN');
+      throw new AppError(MSG014, 403, 'FORBIDDEN');
     }
 
     const isAprovada = ['ACEITA', 'EM_ANDAMENTO', 'CONCLUIDA'].includes(p.status);
@@ -91,28 +90,28 @@ export class PropostaService {
 
   async updateStatus(id: number, usuario_id: number, tipo_usuario: 'CLIENTE' | 'TRABALHADOR', novoStatus: StatusProposta) {
     const p = await propostaRepo.findById(id);
-    if (!p) throw new AppError('Proposta não encontrada', 404, 'NOT_FOUND');
+    if (!p) throw new AppError(MSG016, 404, 'NOT_FOUND');
 
     if (novoStatus === StatusProposta.ACEITA || novoStatus === StatusProposta.RECUSADA) {
       if (tipo_usuario !== 'TRABALHADOR' || p.trabalhador_id !== usuario_id) {
-        throw new AppError('Apenas o trabalhador pode aceitar/recusar', 403, 'FORBIDDEN');
+        throw new AppError(MSG014, 403, 'FORBIDDEN');
       }
     }
 
     if (novoStatus === StatusProposta.EM_ANDAMENTO || novoStatus === StatusProposta.CONCLUIDA) {
       if (tipo_usuario !== 'TRABALHADOR' || p.trabalhador_id !== usuario_id) {
-        throw new AppError('Apenas o trabalhador pode iniciar/concluir', 403, 'FORBIDDEN');
+        throw new AppError(MSG014, 403, 'FORBIDDEN');
       }
     }
 
     if (novoStatus === StatusProposta.CANCELADA) {
       if (p.cliente_id !== usuario_id && p.trabalhador_id !== usuario_id) {
-        throw new AppError('Acesso negado', 403, 'FORBIDDEN');
+        throw new AppError(MSG014, 403, 'FORBIDDEN');
       }
     }
 
     if (!this.transicaoValida(p.status, novoStatus)) {
-      throw new AppError(`Transição inválida de ${p.status} para ${novoStatus}`, 400, 'BAD_REQUEST');
+      throw new AppError(MSG027, 400, 'BAD_REQUEST');
     }
 
     const updated = await propostaRepo.updateStatus(id, novoStatus);

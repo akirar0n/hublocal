@@ -28,7 +28,8 @@ export const PropostasRecebidas = () => {
 
   const alterarStatus = async (id: number, acao: string) => {
     try {
-      await api.patch(`/propostas/${id}/${acao}`);
+      const res = await api.patch(`/propostas/${id}/${acao}`);
+      if (res.data?.message) alert(res.data.message);
       carregarPropostas();
     } catch (err: any) {
       alert(err.response?.data?.message || 'Erro ao atualizar');

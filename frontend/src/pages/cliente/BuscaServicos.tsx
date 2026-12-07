@@ -66,15 +66,23 @@ export const BuscaServicos = () => {
   };
 
   const enviarProposta = async () => {
+    if (
+      (proposta.tipo === 'PADRAO' && (!proposta.valor || Number(proposta.valor) <= 0)) ||
+      (proposta.tipo === 'PERMUTA' && !proposta.permuta.trim())
+    ) {
+      alert('Erro ao enviar proposta: Por favor, preencha os campos de detalhes do serviço.');
+      return;
+    }
+
     setEnviando(true);
     try {
-      await api.post('/propostas', {
+      const res = await api.post('/propostas', {
         servico_id: servicoSelecionado.id,
         tipo_proposta: proposta.tipo,
         valor_oferecido: proposta.valor ? Number(proposta.valor) : undefined,
         descricao_permuta: proposta.permuta
       });
-      alert('Proposta enviada com sucesso!');
+      alert(res.data?.message || 'Solicitação de orçamento enviada com sucesso. Aguarde o retorno.');
       setShowModal(false);
     } catch (err: any) {
       alert(err.response?.data?.message || 'Erro ao enviar');
@@ -209,7 +217,7 @@ export const BuscaServicos = () => {
             <Col xs={12}>
               <div className="hl-empty-state">
                 <i className="bi bi-signpost-split d-block" />
-                <h5 className="mb-1">Nenhum serviço encontrado</h5>
+                <h5 className="mb-1">Nenhum profissional foi encontrado para os filtros informados.</h5>
                 <p className="mb-0 small">Tente aumentar o raio de busca ou remover alguns filtros.</p>
               </div>
             </Col>

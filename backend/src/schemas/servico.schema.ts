@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import { StatusServico } from '@prisma/client';
+import { MSG007 } from '../utils/constants';
 
 export const createServicoSchema = z.object({
   body: z.object({
-    titulo: z.string().min(3, 'O título é obrigatório.'),
-    descricao: z.string().min(5, 'A descrição é obrigatória.'),
-    categoria: z.string().min(2, 'A categoria é obrigatória.'),
-    orcamento_base: z.number().positive('O orçamento base deve ser maior que zero.'),
+    titulo: z.string().min(3, MSG007),
+    descricao: z.string().min(5, MSG007),
+    categoria: z.string().min(2, MSG007),
+    orcamento_base: z.number({ invalid_type_error: MSG007 }).positive(MSG007),
     aceita_permuta: z.boolean().optional()
   })
 });

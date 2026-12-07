@@ -30,7 +30,7 @@ export const RedefinirSenha = () => {
     }
 
     if (novaSenha !== confirmaSenha) {
-      setError('A confirmação de senha não confere com a nova senha.');
+      setError('As senhas informadas não coincidem.');
       return;
     }
 
@@ -178,7 +178,7 @@ export const RedefinirSenha = () => {
                   />
                   {confirmaSenha && novaSenha !== confirmaSenha && (
                     <Form.Text className="text-danger small">
-                      As senhas não coincidem.
+                      As senhas informadas não coincidem.
                     </Form.Text>
                   )}
                 </Form.Group>

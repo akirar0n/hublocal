@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { PropostaService } from '../services/proposta.service';
 import { StatusProposta } from '@prisma/client';
+import { MSG024, MSG025, MSG026 } from '../utils/constants';
 
 const propostaService = new PropostaService();
 
@@ -74,7 +75,7 @@ export class PropostaController {
       const id = parseInt(req.params.id, 10);
       const usuarioId = req.user!.id;
       const updated = await propostaService.updateStatus(id, usuarioId, req.user!.tipo, StatusProposta.EM_ANDAMENTO);
-      return res.status(200).json({ success: true, data: updated });
+      return res.status(200).json({ success: true, message: MSG024, data: updated });
     } catch (error) {
       next(error);
     }
@@ -85,7 +86,7 @@ export class PropostaController {
       const id = parseInt(req.params.id, 10);
       const usuarioId = req.user!.id;
       const updated = await propostaService.updateStatus(id, usuarioId, req.user!.tipo, StatusProposta.CONCLUIDA);
-      return res.status(200).json({ success: true, data: updated });
+      return res.status(200).json({ success: true, message: MSG025, data: updated });
     } catch (error) {
       next(error);
     }
@@ -96,7 +97,7 @@ export class PropostaController {
       const id = parseInt(req.params.id, 10);
       const usuarioId = req.user!.id;
       const updated = await propostaService.updateStatus(id, usuarioId, req.user!.tipo, StatusProposta.CANCELADA);
-      return res.status(200).json({ success: true, data: updated });
+      return res.status(200).json({ success: true, message: MSG026, data: updated });
     } catch (error) {
       next(error);
     }

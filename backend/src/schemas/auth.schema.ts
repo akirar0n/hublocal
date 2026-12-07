@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { TipoUsuario } from '@prisma/client';
+import { MSG003, MSG005, MSG023 } from '../utils/constants';
 
 export const registerSchema = z.object({
   body: z.object({
     nome: z.string().min(3, 'O nome deve ter no mínimo 3 caracteres.'),
-    email: z.string().email('E-mail inválido.'),
-    senha: z.string().min(8, 'A senha deve conter pelo menos 8 caracteres.'),
+    email: z.string().email(MSG023),
+    senha: z.string().min(8, MSG005),
     cpf: z.string().length(11, 'CPF deve ter 11 dígitos.'),
     telefone: z.string().optional(),
     tipo: z.nativeEnum(TipoUsuario, { required_error: 'Tipo de usuário inválido.' }),
@@ -19,20 +20,20 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
   body: z.object({
-    email: z.string().email('E-mail inválido.'),
-    senha: z.string().min(1, 'A senha é obrigatória.')
+    email: z.string().email(MSG023),
+    senha: z.string().min(1, MSG003)
   })
 });
 
 export const forgotPasswordSchema = z.object({
   body: z.object({
-    email: z.string().email('E-mail inválido.')
+    email: z.string().email(MSG023)
   })
 });
 
 export const resetPasswordSchema = z.object({
   body: z.object({
     token: z.string().min(10, 'Token de recuperação inválido ou ausente.'),
-    novaSenha: z.string().min(8, 'A senha deve conter pelo menos 8 caracteres.')
+    novaSenha: z.string().min(8, MSG005)
   })
 });

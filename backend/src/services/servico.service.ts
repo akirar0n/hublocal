@@ -1,7 +1,7 @@
 import { ServicoRepository } from '../repositories/servico.repository';
 import { AppError } from '../utils/AppError';
 import { StatusServico, Prisma } from '@prisma/client';
-import { MSG008 } from '../utils/constants';
+import { MSG008, MSG013, MSG014 } from '../utils/constants';
 import { calcularDistanciaHaversine } from '../utils/haversine';
 import { UsuarioRepository } from '../repositories/usuario.repository';
 
@@ -30,8 +30,8 @@ export class ServicoService {
 
   async update(id: number, trabalhador_id: number, data: any) {
     const servico = await servicoRepo.findById(id);
-    if (!servico) throw new AppError('Serviço não encontrado', 404, 'NOT_FOUND');
-    if (servico.trabalhador_id !== trabalhador_id) throw new AppError('Acesso negado', 403, 'FORBIDDEN');
+    if (!servico) throw new AppError(MSG013, 404, 'NOT_FOUND');
+    if (servico.trabalhador_id !== trabalhador_id) throw new AppError(MSG014, 403, 'FORBIDDEN');
 
     const updated = await servicoRepo.update(id, data);
     return updated;
@@ -39,8 +39,8 @@ export class ServicoService {
 
   async changeStatus(id: number, trabalhador_id: number, status: StatusServico) {
     const servico = await servicoRepo.findById(id);
-    if (!servico) throw new AppError('Serviço não encontrado', 404, 'NOT_FOUND');
-    if (servico.trabalhador_id !== trabalhador_id) throw new AppError('Acesso negado', 403, 'FORBIDDEN');
+    if (!servico) throw new AppError(MSG013, 404, 'NOT_FOUND');
+    if (servico.trabalhador_id !== trabalhador_id) throw new AppError(MSG014, 403, 'FORBIDDEN');
 
     const updated = await servicoRepo.update(id, { status });
     return updated;
@@ -48,8 +48,8 @@ export class ServicoService {
 
   async delete(id: number, trabalhador_id: number) {
     const servico = await servicoRepo.findById(id);
-    if (!servico) throw new AppError('Serviço não encontrado', 404, 'NOT_FOUND');
-    if (servico.trabalhador_id !== trabalhador_id) throw new AppError('Acesso negado', 403, 'FORBIDDEN');
+    if (!servico) throw new AppError(MSG013, 404, 'NOT_FOUND');
+    if (servico.trabalhador_id !== trabalhador_id) throw new AppError(MSG014, 403, 'FORBIDDEN');
 
     await servicoRepo.delete(id);
     return true;
@@ -57,7 +57,7 @@ export class ServicoService {
 
   async findById(id: number) {
     const servico = await servicoRepo.findById(id);
-    if (!servico) throw new AppError('Serviço não encontrado', 404, 'NOT_FOUND');
+    if (!servico) throw new AppError(MSG013, 404, 'NOT_FOUND');
     
     const { senha_hash, cpf, ...trabalhadorSafe } = servico.trabalhador;
     

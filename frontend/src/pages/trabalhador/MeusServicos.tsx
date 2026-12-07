@@ -36,6 +36,11 @@ export const MeusServicos = () => {
   };
 
   const salvar = async () => {
+    if (!form.titulo.trim() || !form.categoria.trim() || !form.descricao.trim() || !form.orcamento_base || Number(form.orcamento_base) <= 0) {
+      alert('Atenção! Dados obrigatórios não informados (orçamento, categoria ou descrição).');
+      return;
+    }
+
     setSalvando(true);
     try {
       await api.post('/servicos', {

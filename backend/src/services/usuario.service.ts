@@ -1,6 +1,8 @@
 import { UsuarioRepository } from '../repositories/usuario.repository';
+import { prisma } from '../repositories/prismaClient';
 import { AppError } from '../utils/AppError';
-import { Prisma } from '@prisma/client';
+import { Prisma, StatusProposta } from '@prisma/client';
+import { MSG018 } from '../utils/constants';
 import bcrypt from 'bcrypt';
 
 const usuarioRepo = new UsuarioRepository();
@@ -47,6 +49,17 @@ export class UsuarioService {
     const isMatch = await bcrypt.compare(senha, user.senha_hash);
     if (!isMatch) {
       throw new AppError('Senha incorreta.', 401, 'INVALID_PASSWORD');
+    }
+
+    const activeProposals = await prisma.proposta.count({
+      where: {
+        OR: [{ cliente_id: userId }, { trabalhador_id: userId }],
+        status: { in: [StatusProposta.ACEITA, StatusProposta.EM_ANDAMENTO] }
+      }
+    });
+
+    if (activeProposals > 0) {
+      throw new AppError(MSG018, 409, 'ACTIVE_PROPOSALS');
     }
 
     await usuarioRepo.delete(userId);

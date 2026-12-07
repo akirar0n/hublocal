@@ -4,7 +4,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { Prisma } from '@prisma/client';
-import { MSG001, MSG002, MSG004, MSG013, MSG014, MSG015 } from '../utils/constants';
+import { MSG001, MSG002, MSG004, MSG019, MSG020, MSG021 } from '../utils/constants';
 import { EmailService } from './email.service';
 
 const usuarioRepo = new UsuarioRepository();
@@ -91,7 +91,7 @@ export class AuthService {
 
     if (!user) {
       return {
-        message: MSG013
+        message: MSG019
       };
     }
 
@@ -111,7 +111,7 @@ export class AuthService {
     });
 
     return {
-      message: MSG013
+      message: MSG019
     };
   }
 
@@ -120,11 +120,11 @@ export class AuthService {
     try {
       decoded = jwt.decode(token);
     } catch {
-      throw new AppError(MSG015, 400, 'INVALID_TOKEN');
+      throw new AppError(MSG021, 400, 'INVALID_TOKEN');
     }
 
     if (!decoded || !decoded.id || decoded.type !== 'password_reset') {
-      throw new AppError(MSG015, 400, 'INVALID_TOKEN');
+      throw new AppError(MSG021, 400, 'INVALID_TOKEN');
     }
 
     const user = await usuarioRepo.findById(decoded.id);
@@ -136,14 +136,14 @@ export class AuthService {
     try {
       jwt.verify(token, resetSecret);
     } catch {
-      throw new AppError(MSG015, 400, 'EXPIRED_OR_INVALID_TOKEN');
+      throw new AppError(MSG021, 400, 'EXPIRED_OR_INVALID_TOKEN');
     }
 
     const senha_hash = await bcrypt.hash(novaSenha, 10);
     await usuarioRepo.update(user.id, { senha_hash });
 
     return {
-      message: MSG014
+      message: MSG020
     };
   }
 }
