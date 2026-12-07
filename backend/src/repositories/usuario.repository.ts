@@ -36,4 +36,10 @@ export class UsuarioRepository {
       include: { localizacao: true }
     });
   }
+
+  async delete(id: number) {
+    return prisma.usuario.delete({
+      where: { id }
+    });
+  }
 }

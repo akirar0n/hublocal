@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Container, Card, Form, Button, Row, Col, Alert } from 'react-bootstrap';
+import { Container, Card, Form, Button, Row, Col, Alert, Modal } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { api } from '../services/api';
 
 export const Perfil = () => {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, signOut } = useAuth();
+  const navigate = useNavigate();
   
   const [formData, setFormData] = useState({
     nome: '',
@@ -14,6 +16,19 @@ export const Perfil = () => {
   
   const [loading, setLoading] = useState(false);
   const [mensagem, setMensagem] = useState<{ tipo: 'success' | 'danger', texto: string } | null>(null);
+
+  const [passwordData, setPasswordData] = useState({
+    senhaAtual: '',
+    novaSenha: '',
+    confirmarSenha: ''
+  });
+  const [passwordLoading, setPasswordLoading] = useState(false);
+  const [passwordMsg, setPasswordMsg] = useState<{ tipo: 'success' | 'danger', texto: string } | null>(null);
+
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -45,6 +60,56 @@ export const Perfil = () => {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordMsg(null);
+
+    if (passwordData.novaSenha.length < 8) {
+      setPasswordMsg({ tipo: 'danger', texto: 'A nova senha deve conter pelo menos 8 caracteres.' });
+      return;
+    }
+
+    if (passwordData.novaSenha !== passwordData.confirmarSenha) {
+      setPasswordMsg({ tipo: 'danger', texto: 'A confirmação de senha não confere com a nova senha.' });
+      return;
+    }
+
+    setPasswordLoading(true);
+    try {
+      await api.patch('/usuarios/me/password', {
+        senhaAtual: passwordData.senhaAtual,
+        novaSenha: passwordData.novaSenha
+      });
+      setPasswordMsg({ tipo: 'success', texto: 'Senha alterada com sucesso!' });
+      setPasswordData({ senhaAtual: '', novaSenha: '', confirmarSenha: '' });
+    } catch (error: any) {
+      setPasswordMsg({
+        tipo: 'danger',
+        texto: error.response?.data?.message || 'Erro ao alterar a senha. Tente novamente.'
+      });
+    } finally {
+      setPasswordLoading(false);
+    }
+  };
+
+  const handleDeleteAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setDeleteError('');
+    setDeleteLoading(true);
+
+    try {
+      await api.delete('/usuarios/me', { data: { senha: deletePassword } });
+      signOut();
+      navigate('/login');
+    } catch (error: any) {
+      setDeleteError(
+        error.response?.data?.message || 'Não foi possível excluir a conta. Verifique sua senha.'
+      );
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -133,7 +198,138 @@ export const Perfil = () => {
             </Form>
           </Card.Body>
         </Card>
+
+        {/* Alterar Senha */}
+        <Card className="border-0 shadow-sm mt-4" style={{ borderRadius: 'var(--hl-radius)' }}>
+          <Card.Body className="p-4 p-md-5">
+            <h5 className="mb-1" style={{ color: 'var(--hl-pine-900)' }}>
+              <i className="bi bi-shield-lock me-2"></i>Alterar Senha
+            </h5>
+            <p className="text-muted small mb-4">
+              Informe sua senha atual e escolha uma nova senha com no mínimo 8 caracteres.
+            </p>
+
+            {passwordMsg && (
+              <Alert variant={passwordMsg.tipo} dismissible onClose={() => setPasswordMsg(null)}>
+                {passwordMsg.texto}
+              </Alert>
+            )}
+
+            <Form onSubmit={handlePasswordSubmit}>
+              <Row className="mb-3">
+                <Col md={12}>
+                  <Form.Group>
+                    <Form.Label>Senha Atual</Form.Label>
+                    <Form.Control
+                      type="password"
+                      value={passwordData.senhaAtual}
+                      onChange={(e) => setPasswordData({ ...passwordData, senhaAtual: e.target.value })}
+                      placeholder="Digite sua senha atual"
+                      required
+                    />
+                  </Form.Group>
+                </Col>
+              </Row>
+
+              <Row className="mb-3">
+                <Col md={6}>
+                  <Form.Group>
+                    <Form.Label>Nova Senha</Form.Label>
+                    <Form.Control
+                      type="password"
+                      value={passwordData.novaSenha}
+                      onChange={(e) => setPasswordData({ ...passwordData, novaSenha: e.target.value })}
+                      placeholder="Mínimo 8 caracteres"
+                      minLength={8}
+                      required
+                    />
+                  </Form.Group>
+                </Col>
+                <Col md={6}>
+                  <Form.Group>
+                    <Form.Label>Confirmar Nova Senha</Form.Label>
+                    <Form.Control
+                      type="password"
+                      value={passwordData.confirmarSenha}
+                      onChange={(e) => setPasswordData({ ...passwordData, confirmarSenha: e.target.value })}
+                      placeholder="Repita a nova senha"
+                      minLength={8}
+                      required
+                    />
+                  </Form.Group>
+                </Col>
+              </Row>
+
+              <div className="d-flex justify-content-end mt-4">
+                <Button variant="outline-primary" type="submit" disabled={passwordLoading} className="px-4">
+                  {passwordLoading ? (
+                    <><i className="bi bi-arrow-repeat me-2"></i>Alterando...</>
+                  ) : (
+                    <><i className="bi bi-key me-2"></i>Alterar Senha</>
+                  )}
+                </Button>
+              </div>
+            </Form>
+          </Card.Body>
+        </Card>
+
+        {/* Excluir Conta */}
+        <Card className="border border-danger-subtle shadow-sm mt-4" style={{ borderRadius: 'var(--hl-radius)' }}>
+          <Card.Body className="p-4 p-md-5 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div>
+              <h5 className="text-danger mb-1">
+                <i className="bi bi-exclamation-triangle me-2"></i>Excluir Conta
+              </h5>
+              <p className="text-muted small mb-0">
+                Esta ação é permanente e removerá seu perfil, serviços, propostas e avaliações.
+              </p>
+            </div>
+            <Button
+              variant="outline-danger"
+              onClick={() => {
+                setDeletePassword('');
+                setDeleteError('');
+                setShowDeleteModal(true);
+              }}
+            >
+              <i className="bi bi-trash me-2"></i>Excluir Conta
+            </Button>
+          </Card.Body>
+        </Card>
       </Container>
+
+      <Modal show={showDeleteModal} onHide={() => setShowDeleteModal(false)} centered>
+        <Modal.Header closeButton>
+          <Modal.Title className="text-danger">Confirmar exclusão de conta</Modal.Title>
+        </Modal.Header>
+        <Form onSubmit={handleDeleteAccount}>
+          <Modal.Body>
+            <p className="small text-muted">
+              Tem certeza que deseja excluir sua conta permanentemente? Digite sua senha para confirmar.
+            </p>
+            {deleteError && <Alert variant="danger" className="py-2">{deleteError}</Alert>}
+            <Form.Group>
+              <Form.Label>Sua Senha</Form.Label>
+              <Form.Control
+                type="password"
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+                placeholder="Digite sua senha"
+                required
+                autoFocus
+              />
+            </Form.Group>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={() => setShowDeleteModal(false)} disabled={deleteLoading}>
+              Cancelar
+            </Button>
+            <Button variant="danger" type="submit" disabled={deleteLoading}>
+              {deleteLoading ? 'Excluindo...' : 'Excluir permanentemente'}
+            </Button>
+          </Modal.Footer>
+        </Form>
+      </Modal>
     </div>
   );
 };
