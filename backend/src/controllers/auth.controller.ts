@@ -50,9 +50,7 @@ export class AuthController {
       const result = await authService.forgotPassword(email);
       return res.status(200).json({
         success: true,
-        message: result.message,
-        devResetUrl: result.devResetUrl,
-        token: result.token
+        message: result.message
       });
     } catch (error) {
       next(error);

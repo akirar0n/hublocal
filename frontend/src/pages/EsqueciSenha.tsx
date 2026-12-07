@@ -7,14 +7,12 @@ export const EsqueciSenha = () => {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
-  const [devResetUrl, setDevResetUrl] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setSuccessMessage('');
-    setDevResetUrl('');
     setLoading(true);
 
     try {
@@ -23,9 +21,6 @@ export const EsqueciSenha = () => {
         response.data?.message ||
         'Se o e-mail estiver cadastrado, você receberá as instruções para redefinir sua senha.'
       );
-      if (response.data?.devResetUrl) {
-        setDevResetUrl(response.data.devResetUrl);
-      }
     } catch (err: any) {
       setError(
         err.response?.data?.message || 'Ocorreu um erro ao processar a solicitação. Tente novamente.'
@@ -105,34 +100,6 @@ export const EsqueciSenha = () => {
             </Alert>
           )}
 
-          {/* Atalho interativo para ambiente local / desenvolvimento */}
-          {devResetUrl && (
-            <div
-              className="p-3 mb-4 rounded-3"
-              style={{
-                background: 'var(--hl-paper)',
-                border: '1px dashed var(--hl-pine-600)',
-              }}
-            >
-              {/* <div className="d-flex align-items-center gap-2 mb-1">
-                <i className="bi bi-terminal-fill text-primary" />
-                <span className="small fw-bold text-dark">Modo Demonstração / Local</span>
-              </div>
-              <p className="small text-muted mb-2">
-                Como este é um ambiente local sem servidor SMTP configurado, você pode acessar a redefinição diretamente:
-              </p> */}
-              <Button
-                as={Link as any}
-                to={devResetUrl.replace(/^https?:\/\/[^/]+/, '')}
-                variant="outline-primary"
-                size="sm"
-                className="w-100 fw-semibold"
-              >
-                <i className="bi bi-key-fill me-1" /> Redefinir senha agora
-              </Button>
-            </div>
-          )}
-
           {!successMessage ? (
             <Form onSubmit={handleSubmit}>
               <Form.Group className="mb-4">
@@ -173,7 +140,6 @@ export const EsqueciSenha = () => {
                 size="sm"
                 onClick={() => {
                   setSuccessMessage('');
-                  setDevResetUrl('');
                   setEmail('');
                 }}
               >

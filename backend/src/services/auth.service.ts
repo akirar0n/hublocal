@@ -5,8 +5,10 @@ import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { Prisma } from '@prisma/client';
 import { MSG001, MSG002, MSG004, MSG013, MSG014, MSG015 } from '../utils/constants';
+import { EmailService } from './email.service';
 
 const usuarioRepo = new UsuarioRepository();
+const emailService = new EmailService();
 
 export class AuthService {
   async register(data: any) {
@@ -102,15 +104,14 @@ export class AuthService {
 
     const resetUrl = `${env.FRONTEND_URL}/redefinir-senha?token=${token}`;
 
-    console.log('\n======================================================');
-    console.log(`[RECUPERAÇÃO DE SENHA] Solicitação para: ${user.email}`);
-    console.log(`[RECUPERAÇÃO DE SENHA] Link: ${resetUrl}`);
-    console.log('======================================================\n');
+    await emailService.sendPasswordResetEmail({
+      to: user.email,
+      nome: user.nome,
+      resetUrl
+    });
 
     return {
-      message: MSG013,
-      devResetUrl: resetUrl,
-      token
+      message: MSG013
     };
   }
 
