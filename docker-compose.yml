@@ -21,12 +21,15 @@ services:
     container_name: hublocal_backend
     ports:
       - "3000:3000"
+    env_file:
+      - ./backend/.env
     environment:
       - PORT=3000
       - DATABASE_URL=mysql://root:root@db:3306/hublocal
       - JWT_SECRET=super_secret_hublocal
       - JWT_EXPIRES_IN=1d
       - CORS_ORIGIN=*
+      - FRONTEND_URL=http://localhost:5173
     volumes:
       - ./backend:/app
       - /app/node_modules
